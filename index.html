@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rolling Sushi - Investment Proposal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0a0a0a;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Фоновая анимация */
+        .bg-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            background: linear-gradient(125deg, #0a0a0a 0%, #0d2818 50%, #0a0a0a 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .floating-sushi {
+            position: fixed;
+            opacity: 0.03;
+            font-size: 40px;
+            animation: float 20s infinite ease-in-out;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .floating-sushi:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+        .floating-sushi:nth-child(2) { top: 70%; right: 10%; animation-delay: 5s; }
+        .floating-sushi:nth-child(3) { top: 30%; right: 30%; animation-delay: 10s; }
+        .floating-sushi:nth-child(4) { bottom: 20%; left: 20%; animation-delay: 15s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(180deg); }
+        }
+        
+        /* Контейнер слайдов */
+        .slides-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            z-index: 10;
+        }
+        
+        .slides-container::-webkit-scrollbar {
+            height: 8px;
+        }
+        
+        .slides-container::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .slides-container::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #1b5e3f, #2e8b57);
+            border-radius: 4px;
+        }
+        
+        /* Слайды */
+        .slide {
+            min-width: 100vw;
+            height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 40px;
+        }
+        
+        /* Слайд 1 - Заглавный */
+        .slide-1 {
+            background: radial-gradient(circle at center, rgba(27, 94, 63, 0.1) 0%, transparent 70%);
+        }
+        
+        .hero-content {
+            text-align: center;
+            color: white;
+            position: relative;
+            animation: fadeInScale 1.5s ease-out;
+        }
+        
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .brand-logo {
+            font-size: 80px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #2e8b57 0%, #48d1cc 50%, #2e8b57 100%);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+            animation: shimmer 3s ease-in-out infinite;
+            text-shadow: 0 0 80px rgba(46, 139, 87, 0.5);
+        }
+        
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .hero-subtitle {
+            font-size: 24px;
+            color: #48d1cc;
+            margin-bottom: 40px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeInUp 1s 0.5s forwards;
+        }
+        
+        .hero-title {
+            font-size: 48px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            line-height: 1.2;
+            opacity: 0;
+            animation: fadeInUp 1s 0.7s forwards;
+        }
+        
+        .hero-description {
+            font-size: 18px;
+            color: rgba(255,255,255,0.7);
+            max-width: 600px;
+            margin: 0 auto;
+            opacity: 0;
+            animation: fadeInUp 1s 0.9s forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+        }
+        
+        /* Навигационные точки */
+        .nav-dots {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .dot:hover {
+            background: rgba(46, 139, 87, 0.7);
+            transform: scale(1.2);
+        }
+        
+        .dot.active {
+            background: #2e8b57;
+            width: 30px;
+            border-radius: 6px;
+            border-color: #48d1cc;
+        }
+        
+        /* Слайд 2 - Проблема */
+        .slide-2 {
+            background: radial-gradient(circle at top right, rgba(220, 53, 69, 0.1) 0%, transparent 70%);
+        }
+        
+        .problem-content {
+            max-width: 1200px;
+            color: white;
+        }
+        
+        .slide-header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        .slide-number {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1b5e3f, #2e8b57);
+            border-radius: 50%;
+            line-height: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            box-shadow: 0 0 30px rgba(46, 139, 87, 0.5);
+        }
+        
+        .slide-title {
+            font-size: 42px;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #fff, #48d1cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .problem-card {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(220, 53, 69, 0.05) 100%);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #dc3545, transparent, #dc3545);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .problem-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(220, 53, 69, 0.3);
+        }
+        
+        .problem-card:hover::before {
+            opacity: 0.5;
+        }
+        
+        .problem-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+        
+        .problem-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+        
+        .problem-desc {
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+        
+        .cost-display {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.2) 0%, transparent 100%);
+            border-radius: 20px;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        
+        .cost-amount {
+            font-size: 48px;
+            font-weight: 900;
+            color: #ff6b6b;
+            text-shadow: 0 0 30px rgba(255, 107, 107, 0.5);
+        }
+        
+        .cost-period {
+            font-size: 18px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 10px;
+        }
+        
+        /* Слайд 3 - Решение */
+        .slide-3 {
+            background: radial-gradient(circle at bottom left, rgba(46, 139, 87, 0.1) 0%, transparent 70%);
+        }
+        
+        .solution-content {
+            max-width: 1200px;
+            color: white;
+        }
+        
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+        
+        .solution-card {
+            background: linear-gradient(135deg, rgba(46, 139, 87, 0.1) 0%, rgba(46, 139, 87, 0.05) 100%);
+            border: 1px solid rgba(46, 139, 87, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .solution-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #2e8b57, transparent, #48d1cc);
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        
+        .solution-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 10px 40px rgba(46, 139, 87, 0.3);
+        }
+        
+        .solution-card:hover::before {
+            opacity: 0.7;
+        }
+        
+        .solution-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .solution-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #48d1cc;
+        }
+        
+        .solution-desc {
+            color: rgba(255,255,255,0.8);
+            line-height: 1.6;
+        }
+        
+        /* Слайд 4 - Сравнение */
+        .slide-4 {
+            background: radial-gradient(circle at center, rgba(72, 209, 204, 0.1) 0%, transparent 70%);
+        }
+        
+        .comparison-content {
+            max-width: 1200px;
+            color: white;
+        }
+        
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+        }
+        
+        .comparison-box {
+            background: rgba(255,255,255,0.03);
+            border-radius: 25px;
+            padding: 40px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .comparison-box.current {
+            border-color: rgba(220, 53, 69, 0.5);
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.05) 0%, transparent 100%);
+        }
+        
+        .comparison-box.future {
+            border-color: rgba(46, 139, 87, 0.5);
+            background: linear-gradient(135deg, rgba(46, 139, 87, 0.05) 0%, transparent 100%);
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(46, 139, 87, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(46, 139, 87, 0.6); }
+        }
+        
+        .comparison-header {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .comparison-box.current .comparison-header {
+            color: #ff6b6b;
+        }
+        
+        .comparison-box.future .comparison-header {
+            color: #48d1cc;
+        }
+        
+        .comparison-list {
+            list-style: none;
+        }
+        
+        .comparison-list li {
+            padding: 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: rgba(255,255,255,0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .comparison-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .check-icon {
+            color: #48d1cc;
+        }
+        
+        .cross-icon {
+            color: #ff6b6b;
+        }
+        
+        /* Слайд 5 - ROI */
+        .slide-5 {
+            background: radial-gradient(circle at top left, rgba(255, 215, 0, 0.1) 0%, transparent 70%);
+        }
+        
+        .roi-content {
+            max-width: 1000px;
+            color: white;
+            text-align: center;
+        }
+        
+        .savings-display {
+            background: linear-gradient(135deg, #1b5e3f 0%, #2e8b57 100%);
+            border-radius: 30px;
+            padding: 60px;
+            margin: 40px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(46, 139, 87, 0.4);
+        }
+        
+        .savings-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .savings-label {
+            font-size: 24px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .savings-amount {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(255,255,255,0.3);
+            position: relative;
+        }
+        
+        .savings-percent {
+            font-size: 28px;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .roi-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            margin-top: 40px;
+        }
+        
+        .metric-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.08);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .metric-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #48d1cc;
+            margin-bottom: 10px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Слайд 6 - CTA */
+        .slide-6 {
+            background: radial-gradient(circle at center, rgba(46, 139, 87, 0.2) 0%, transparent 70%);
+        }
+        
+        .cta-content {
+            text-align: center;
+            color: white;
+            max-width: 800px;
+        }
+        
+        .cta-title {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #2e8b57 0%, #48d1cc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .cta-description {
+            font-size: 20px;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 50px;
+            line-height: 1.6;
+        }
+        
+        .cta-button {
+            display: inline-block;
+            padding: 20px 60px;
+            background: linear-gradient(135deg, #2e8b57 0%, #48d1cc 100%);
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(46, 139, 87, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(46, 139, 87, 0.6);
+        }
+        
+        .cta-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .contact-info {
+            margin-top: 60px;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .contact-item {
+            margin: 15px 0;
+            font-size: 18px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .contact-item strong {
+            color: #48d1cc;
+        }
+        
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .brand-logo { font-size: 48px; }
+            .hero-title { font-size: 32px; }
+            .slide-title { font-size: 32px; }
+            .comparison-container { grid-template-columns: 1fr; }
+            .roi-metrics { grid-template-columns: 1fr; }
+            .savings-amount { font-size: 48px; }
+            .cta-title { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновая анимация -->
+    <div class="bg-animation"></div>
+    <div class="floating-sushi">🍱</div>
+    <div class="floating-sushi">🍣</div>
+    <div class="floating-sushi">🥢</div>
+    <div class="floating-sushi">🍙</div>
+    
+    <!-- Контейнер слайдов -->
+    <div class="slides-container" id="slidesContainer">
+        
+        <!-- Слайд 1: Заглавный -->
+        <div class="slide slide-1" data-slide="1">
+            <div class="hero-content">
+                <div class="brand-logo">Rolling Sushi</div>
+                <div class="hero-subtitle">ИНВЕСТИЦИОННОЕ ПРЕДЛОЖЕНИЕ</div>
+                <h1 class="hero-title">Создание собственного<br>автопарка доставки</h1>
+                <p class="hero-description">
+                    Снижение затрат на 44% • Повышение качества сервиса<br>
+                    Усиление бренда • Забота о команде
+                </p>
+            </div>
+        </div>
+        
+        <!-- Слайд 2: Текущие проблемы -->
+        <div class="slide slide-2" data-slide="2">
+            <div class="problem-content">
+                <div class="slide-header">
+                    <div class="slide-number">02</div>
+                    <h2 class="slide-title">Текущие проблемы</h2>
+                </div>
+                
+                <div class="problems-grid">
+                    <div class="problem-card">
+                        <div class="problem-icon">👥</div>
+                        <div class="problem-title">Высокая текучка кадров</div>
+                        <div class="problem-desc">Постоянная смена курьеров негативно влияет на качество обслуживания и требует постоянного обучения</div>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">📍</div>
+                        <div class="problem-title">Отсутствие контроля</div>
+                        <div class="problem-desc">Невозможность отслеживать передвижение и контролировать качество доставки</div>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">⏰</div>
+                        <div class="problem-title">Временное отношение</div>
+                        <div class="problem-desc">Наёмные курьеры воспринимают работу как временную, что снижает мотивацию</div>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">🚗</div>
+                        <div class="problem-title">Отсутствие брендирования</div>
+                        <div class="problem-desc">Машины без логотипа упускают возможность дополнительной рекламы</div>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">🌙</div>
+                        <div class="problem-title">Проблемы с логистикой</div>
+                        <div class="problem-desc">Нет возможности доставить персонал после закрытия в 23:00</div>
+                    </div>
+                    <div class="problem-card">
+                        <div class="problem-icon">💼</div>
+                        <div class="problem-title">Низкая вовлеченность</div>
+                        <div class="problem-desc">Отсутствие корпоративной культуры и приверженности бренду</div>
+                    </div>
+                </div>
+                
+                <div class="cost-display">
+                    <div class="cost-amount">$68,000</div>
+                    <div class="cost-period">Годовые затраты на наёмных курьеров</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 3: Наше решение -->
+        <div class="slide slide-3" data-slide="3">
+            <div class="solution-content">
+                <div class="slide-header">
+                    <div class="slide-number">03</div>
+                    <h2 class="slide-title">Наше решение</h2>
+                </div>
+                
+                <div class="solution-grid">
+                    <div class="solution-card">
+                        <div class="solution-icon">🎓</div>
+                        <div class="solution-title">Профессиональное обучение</div>
+                        <div class="solution-desc">Комплексная программа подготовки курьеров по стандартам Rolling Sushi</div>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">👔</div>
+                        <div class="solution-title">Корпоративный стиль</div>
+                        <div class="solution-desc">Единая брендированная форма и экипировка для всех курьеров</div>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">📊</div>
+                        <div class="solution-title">Полный контроль</div>
+                        <div class="solution-desc">GPS-мониторинг и система отслеживания всех доставок в реальном времени</div>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">🚀</div>
+                        <div class="solution-title">Реклама на колёсах</div>
+                        <div class="solution-desc">Брендированные автомобили повысят узнаваемость Rolling Sushi</div>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">💚</div>
+                        <div class="solution-title">Забота о команде</div>
+                        <div class="solution-desc">Доставка сотрудников домой после завершения смены</div>
+                    </div>
+                    <div class="solution-card">
+                        <div class="solution-icon">💰</div>
+                        <div class="solution-title">Экономическая выгода</div>
+                        <div class="solution-desc">Снижение операционных расходов и быстрая окупаемость инвестиций</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 4: Сравнение -->
+        <div class="slide slide-4" data-slide="4">
+            <div class="comparison-content">
+                <div class="slide-header">
+                    <div class="slide-number">04</div>
+                    <h2 class="slide-title">Сравнительный анализ</h2>
+                </div>
+                
+                <div class="comparison-container">
+                    <div class="comparison-box current">
+                        <div class="comparison-header">
+                            <span class="cross-icon">❌</span> Текущая модель
+                        </div>
+                        <ul class="comparison-list">
+                            <li><span class="cross-icon">✗</span> Затраты: $5,700/месяц</li>
+                            <li><span class="cross-icon">✗</span> Высокая текучка персонала</li>
+                            <li><span class="cross-icon">✗</span> Нет контроля качества</li>
+                            <li><span class="cross-icon">✗</span> Отсутствие брендирования</li>
+                            <li><span class="cross-icon">✗</span> Временное отношение к работе</li>
+                            <li><span class="cross-icon">✗</span> Нет доставки персонала</li>
+                            <li><span class="cross-icon">✗</span> Слабая корпоративная культура</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="comparison-box future">
+                        <div class="comparison-header">
+                            <span class="check-icon">✅</span> Собственный автопарк
+                        </div>
+                        <ul class="comparison-list">
+                            <li><span class="check-icon">✓</span> Затраты: $3,200/месяц (6 машин)</li>
+                            <li><span class="check-icon">✓</span> Стабильная команда</li>
+                            <li><span class="check-icon">✓</span> Полный контроль и мониторинг</li>
+                            <li><span class="check-icon">✓</span> Брендированный транспорт</li>
+                            <li><span class="check-icon">✓</span> Высокая вовлеченность</li>
+                            <li><span class="check-icon">✓</span> Доставка команды после 23:00</li>
+                            <li><span class="check-icon">✓</span> Сильная корпоративная культура</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 5: ROI и экономика -->
+        <div class="slide slide-5" data-slide="5">
+            <div class="roi-content">
+                <div class="slide-header">
+                    <div class="slide-number">05</div>
+                    <h2 class="slide-title">Экономическая эффективность</h2>
+                </div>
+                
+                <div class="savings-display">
+                    <div class="savings-label">Годовая экономия</div>
+                    <div class="savings-amount">$30,000</div>
+                    <div class="savings-percent">Снижение затрат на 44%</div>
+                </div>
+                
+                <div class="roi-metrics">
+                    <div class="metric-card">
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">Месяцев окупаемости</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">6</div>
+                        <div class="metric-label">Собственных автомобилей</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">44%</div>
+                        <div class="metric-label">Снижение затрат</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Слайд 6: Призыв к действию -->
+        <div class="slide slide-6" data-slide="6">
+            <div class="cta-content">
+                <h2 class="cta-title">Инвестируйте в будущее<br>Rolling Sushi</h2>
+                <p class="cta-description">
+                    Создание собственного автопарка — это не просто экономия средств.<br>
+                    Это инвестиция в качество сервиса, узнаваемость бренда<br>
+                    и лояльность как клиентов, так и сотрудников.
+                </p>
+                
+                <a href="#" class="cta-button">Начать проект</a>
+                
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <strong>Rolling Sushi</strong> — Ваш надёжный партнёр в мире доставки
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Навигационные точки -->
+    <div class="nav-dots">
+        <div class="dot active" onclick="scrollToSlide(1)"></div>
+        <div class="dot" onclick="scrollToSlide(2)"></div>
+        <div class="dot" onclick="scrollToSlide(3)"></div>
+        <div class="dot" onclick="scrollToSlide(4)"></div>
+        <div class="dot" onclick="scrollToSlide(5)"></div>
+        <div class="dot" onclick="scrollToSlide(6)"></div>
+    </div>
+    
+    <script>
+        const container = document.getElementById('slidesContainer');
+        const dots = document.querySelectorAll('.dot');
+        
+        function scrollToSlide(slideNumber) {
+            const slideWidth = window.innerWidth;
+            container.scrollTo({
+                left: (slideNumber - 1) * slideWidth,
+                behavior: 'smooth'
+            });
+        }
+        
+        // Обновление активной точки при прокрутке
+        container.addEventListener('scroll', () => {
+            const slideWidth = window.innerWidth;
+            const currentSlide = Math.round(container.scrollLeft / slideWidth) + 1;
+            
+            dots.forEach((dot, index) => {
+                if (index === currentSlide - 1) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        });
+        
+        // Навигация с клавиатуры
+        document.addEventListener('keydown', (e) => {
+            const slideWidth = window.innerWidth;
+            const currentSlide = Math.round(container.scrollLeft / slideWidth) + 1;
+            
+            if (e.key === 'ArrowRight' && currentSlide < 6) {
+                scrollToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowLeft' && currentSlide > 1) {
+                scrollToSlide(currentSlide - 1);
+            }
+        });
+        
+        // Колесо мыши для горизонтальной прокрутки
+        container.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            container.scrollLeft += e.deltaY;
+        });
+    </script>
+</body>
+</html>
